@@ -896,26 +896,24 @@ def build_payload(d: int, dtype: str, block: int, i: int, n: int, deload: bool =
 def reschedule(data: dict) -> None:
     """Shift scheduled_on by the pauses already recorded, so dates match reality.
 
-    03.11: he got a day ahead of the calendar — on 01.11, a rest day, he did the
-    next day's session and kept going. state.day_offset says how many days ahead
-    he is; AHEAD_FROM says where it started, so the days he has already lived
-    keep their dates and only the rest move up."""
+    He is ahead of the calendar: on a rest day he does the next session and keeps
+    going (01.11, and again on 16.11). AHEAD_STEPS records each of those days as
+    its own step, so days he has already lived keep their dates and only the rest
+    move up. Paired days (two program days on one date) count from DOUBLE_FROM."""
     start = date.fromisoformat(data["state"]["started_on"])
     pauses = [(date.fromisoformat(p["from"]), date.fromisoformat(p["to"])) for p in data["state"].get("pauses", [])]
-    ahead = int(data["state"].get("day_offset", 0))
     # 04.11, его выбор: все 100 дней до 31 декабря. Программных дней осталось 65,
     # календарных до 31-го — 57, поэтому восемь дней идут парами на одну дату.
     # Самое дешёвое место для пары — день отдыха сразу за лёгким днём колена:
     # отдых требует одной галочки, а колено это 41 минута реабилитации, не силовая.
     doubled = 0
     for d in range(1, 101):
-        if d > 35 and data["days"][str(d)]["day_type"] == "light2" \
+        if d >= DOUBLE_FROM and data["days"][str(d)]["day_type"] == "light2" \
                 and (data["days"][str(d - 1)]["day_type"] == "knee" or d in EXTRA_DOUBLE):
             doubled += 1
         planned = start + timedelta(days=d - 1)
         shift = sum((to - frm).days + 1 for frm, to in pauses if planned >= frm)
-        if d >= AHEAD_FROM:
-            shift -= ahead
+        shift -= max((a for frm, a in AHEAD_STEPS if d >= frm), default=0)
         shift -= doubled
         data["days"][str(d)]["scheduled_on"] = (planned + timedelta(days=shift)).isoformat()
 
@@ -998,15 +996,25 @@ def mark_bonus(days: dict) -> None:
 
 # Дни, пересобранные в тот же день по его просьбе, когда тренировка не начата.
 REBUILT_TODAY = {29, 34, 35}
-AHEAD_FROM = 32   # с этого дня он идёт впереди календаря (см. reschedule)
+# Насколько он идёт впереди календаря и с какого дня. Ступенями, а не одним
+# числом: прожитые дни должны сохранить свои даты, поэтому каждый добытый день
+# добавляет ступень, а не сдвигает всё задним числом.
+#   32 — 01.11: вместо дня отдыха он отработал следующий день;
+#   48 — 16.11: день 47 (отдых) и день 48 (жим) встали на одну дату.
+AHEAD_STEPS = ((32, 1), (48, 2))
+# Пары считаются только с этого дня. Пары до него в расписании стояли, но он их
+# не сделал (перезагрузка сбрасывала счётчик), поэтому в датах их быть не должно:
+# что случилось на самом деле, записано ступенями AHEAD_STEPS.
+DOUBLE_FROM = 49
 # Дни, которые он забрал на отдых вне плана (03.11: четвёртый день подряд в зале,
 # предыдущий день отдыха съел жим). Тип принудительно light2, курсор по WEEK не
 # двигается — тренировка не пропадает, а уезжает на следующий день.
 EXTRA_REST = {34}
-# Пар «колено + отдых» выходит семь, а чтобы день 100 встал на 30 декабря,
-# нужно девять. Две лишние ставим как можно раньше — в начале остатка он свежее
-# всего. 31-е предновогоднее, поэтому финал на 30-е (его просьба 04.11).
-EXTRA_DOUBLE = {39, 47}
+# С дня 49 пар «колено + отдых» выходит шесть, а чтобы день 100 встал на
+# 30 декабря, нужно восемь. Две лишние — отдых после дня ног, оба раза перед
+# объёмным жимом, а не перед тяжёлым. 31-е предновогоднее, поэтому финал на
+# 30-е (его просьба 04.11).
+EXTRA_DOUBLE = {66, 74}
 
 
 def frozen_days(data: dict) -> set[int]:
@@ -1018,7 +1026,9 @@ def frozen_days(data: dict) -> set[int]:
     paused = sum((date.fromisoformat(p["to"]) - date.fromisoformat(p["from"])).days + 1
                  for p in data["state"].get("pauses", []))
     ahead = int(data["state"].get("day_offset", 0))
+    assert ahead == AHEAD_STEPS[-1][1], "day_offset в data.json и AHEAD_STEPS разошлись"
     current = min(100, max(1, (date.today() - start).days - paused + 1 + ahead))
+
     frozen = set(range(1, current + 1))
     # Разовые исключения (REBUILT_TODAY): день перестроен в тот же день, пока
     # тренировка не начата. Снимается только сам сегодняшний день и только пока

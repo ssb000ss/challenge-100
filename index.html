@@ -252,9 +252,12 @@ async function boot(){
   // a bench record is a fact too: the shipped number wins when it is higher
   const shippedMax=(base.state && base.state.bench_max) || 0;
   if(shippedMax > (state.bench_max||0)) state={...state, bench_max: shippedMax};
-  // насколько он ушёл вперёд по программе — параметр плана, не рекорд: берём как есть
+  // насколько он ушёл вперёд по программе. Счётчик только растёт: сдвоенный день,
+  // закрытый в приложении, переживает перезагрузку, а новый план может его поднять,
+  // но не откатить. Раньше бралось «как есть», и перезагрузка съедала добытый день.
   const shippedOffset=(base.state && base.state.day_offset) || 0;
-  if(shippedOffset !== (state.day_offset||0)) state={...state, day_offset: shippedOffset};
+  const offset=Math.max(shippedOffset, state.day_offset||0);
+  if(offset !== (state.day_offset||0)) state={...state, day_offset: offset};
 
   if(!state || !state.started_on)
     state = {started_on:"2026-09-21", swaps_left:3, dayoff_left:1, status:"active", bench_max:78};

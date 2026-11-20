@@ -911,11 +911,15 @@ def reschedule(data: dict) -> None:
         if d >= DOUBLE_FROM and data["days"][str(d)]["day_type"] == "light2" \
                 and (data["days"][str(d - 1)]["day_type"] == "knee" or d in EXTRA_DOUBLE):
             doubled += 1
-        planned = start + timedelta(days=d - 1)
-        shift = sum((to - frm).days + 1 for frm, to in pauses if planned >= frm)
-        shift -= max((a for frm, a in AHEAD_STEPS if d >= frm), default=0)
-        shift -= doubled
-        data["days"][str(d)]["scheduled_on"] = (planned + timedelta(days=shift)).isoformat()
+        on = start + timedelta(days=d - 1)
+        on -= timedelta(days=max((a for frm, a in AHEAD_STEPS if d >= frm), default=0) + doubled)
+        # Пауза двигает день, если он стоял на её дату или позже — по уже
+        # сдвинутой дате, а не по исходной: исходная дата дня 53 (12.11) лежит
+        # раньше паузы 20.11, хотя сам день попадает ровно на неё.
+        for frm, to in sorted(pauses):
+            if on >= frm:
+                on += timedelta(days=(to - frm).days + 1)
+        data["days"][str(d)]["scheduled_on"] = on.isoformat()
 
 
 # 04.11, его слова: сначала «вообще нужно сделать отдых между тренировками»,
@@ -1014,7 +1018,11 @@ EXTRA_REST = {34}
 # 30 декабря, нужно восемь. Две лишние — отдых после дня ног, оба раза перед
 # объёмным жимом, а не перед тяжёлым. 31-е предновогоднее, поэтому финал на
 # 30-е (его просьба 04.11).
-EXTRA_DOUBLE = {66, 74}
+# 20.11 он снова заболел (пауза 20–21.11), финал оставлен на 30.12 его выбором —
+# ещё две пары. Самые дешёвые: два дня отдыха на одну дату, 58 (после
+# контрольного 56) и 83 (перед контрольным 84). Тренировка не уплотняется
+# вообще, перед и после теста остаётся по одной дате отдыха.
+EXTRA_DOUBLE = {58, 66, 74, 83}
 
 
 def frozen_days(data: dict) -> set[int]:
@@ -1023,12 +1031,20 @@ def frozen_days(data: dict) -> set[int]:
     Сегодняшний день тоже заморожен: в нём уже могут стоять галочки, поэтому
     правки программы вступают в силу с завтрашнего дня."""
     start = date.fromisoformat(data["state"]["started_on"])
-    paused = sum((date.fromisoformat(p["to"]) - date.fromisoformat(p["from"])).days + 1
+    today = date.today()
+    # Как в приложении: пауза считается только до сегодняшнего дня включительно.
+    paused = sum(max(0, (min(date.fromisoformat(p["to"]), today) - date.fromisoformat(p["from"])).days + 1)
                  for p in data["state"].get("pauses", []))
     ahead = int(data["state"].get("day_offset", 0))
     assert ahead == AHEAD_STEPS[-1][1], "day_offset в data.json и AHEAD_STEPS разошлись"
-    current = min(100, max(1, (date.today() - start).days - paused + 1 + ahead))
+    current = min(100, max(1, (today - start).days - paused + 1 + ahead))
 
+    # Сдвоенные дни, закрытые в приложении, двигают его вперёд, а в day_offset
+    # программы не попадают — поэтому сегодняшним считается и любой день, чья
+    # прежняя дата уже наступила.
+    current = max([current] + [int(k) for k, v in data["days"].items()
+                               if v.get("scheduled_on") and date.fromisoformat(v["scheduled_on"]) <= today])
+    current = min(100, current)
     frozen = set(range(1, current + 1))
     # Разовые исключения (REBUILT_TODAY): день перестроен в тот же день, пока
     # тренировка не начата. Снимается только сам сегодняшний день и только пока

@@ -439,7 +439,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-30",
+      "scheduled_on": "2026-12-31",
       "title": "Финал · максимум",
       "variant": {
         "blocks": [
@@ -7948,7 +7948,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-22",
+      "scheduled_on": "2026-11-26",
       "title": "Верх · тяга · разгрузка",
       "variant": {
         "blocks": [
@@ -8012,18 +8012,18 @@
                 "movement": "bike_erg",
                 "text": "6 минут",
                 "sets": 1,
-                "sec": 360,
                 "rest": 20,
-                "dur": 390
+                "dur": 390,
+                "sec": 360
               },
               {
                 "movement": "glute_bridge",
                 "text": "2 × 12",
                 "note": "включить ягодицы перед приседом",
                 "sets": 2,
-                "reps": 12,
                 "rest": 20,
-                "dur": 132
+                "dur": 132,
+                "reps": 12
               }
             ]
           },
@@ -8035,9 +8035,9 @@
                 "text": "3 × 5, 40 кг",
                 "note": "разминка: гриф × 10 · половина рабочего × 5 · спина нейтральная, колени по линии стоп",
                 "sets": 3,
-                "reps": 5,
                 "rest": 150,
-                "dur": 525
+                "dur": 525,
+                "reps": 5
               }
             ],
             "note": "отдых 2–3 минуты · если подход тяжелее RPE 8 — следующий на повтор меньше"
@@ -8050,25 +8050,25 @@
                 "text": "3 × 15 · 16 кг",
                 "note": "движение из таза, спина нейтральная",
                 "sets": 3,
-                "reps": 15,
                 "rest": 60,
-                "dur": 345
+                "dur": 345,
+                "reps": 15
               },
               {
                 "movement": "split_squat",
                 "text": "3 × 8 на ногу · 7.5 кг в руке",
                 "sets": 3,
-                "reps": 8,
                 "rest": 60,
-                "dur": 354
+                "dur": 354,
+                "reps": 8
               },
               {
                 "movement": "bird_dog",
                 "text": "2 × 6 на сторону",
                 "sets": 2,
-                "sec": 120,
                 "rest": 60,
-                "dur": 380
+                "dur": 380,
+                "sec": 120
               }
             ],
             "note": "25–50 повторов на категорию, отдых 60 секунд"
@@ -8080,16 +8080,16 @@
                 "movement": "hip_flexor_stretch",
                 "text": "60 секунд × 2",
                 "sets": 2,
-                "sec": 60,
                 "rest": 15,
-                "dur": 170
+                "dur": 170,
+                "sec": 60
               }
             ],
             "optional": true
           }
         ]
       },
-      "scheduled_on": "2026-11-23",
+      "scheduled_on": "2026-11-27",
       "title": "Ноги · присед · разгрузка",
       "variant": {
         "blocks": [
@@ -8200,7 +8200,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-24",
+      "scheduled_on": "2026-11-27",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -8363,7 +8363,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-25",
+      "scheduled_on": "2026-11-28",
       "title": "Контрольный день",
       "variant": {
         "blocks": [
@@ -8473,7 +8473,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-26",
+      "scheduled_on": "2026-11-29",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -8584,7 +8584,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-26",
+      "scheduled_on": "2026-11-29",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -8772,7 +8772,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-27",
+      "scheduled_on": "2026-11-30",
       "title": "Жим · объём",
       "variant": {
         "blocks": [
@@ -9070,7 +9070,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-28",
+      "scheduled_on": "2026-12-01",
       "title": "Ноги · задняя цепь",
       "variant": {
         "blocks": [
@@ -9254,7 +9254,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-29",
+      "scheduled_on": "2026-12-02",
       "title": "Колено · укрепление",
       "variant": {
         "blocks": [
@@ -9365,7 +9365,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-29",
+      "scheduled_on": "2026-12-02",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -9567,7 +9567,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-11-30",
+      "scheduled_on": "2026-12-03",
       "title": "Верх · толчок",
       "variant": {
         "blocks": [
@@ -9786,7 +9786,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-01",
+      "scheduled_on": "2026-12-04",
       "title": "Верх · тяга",
       "variant": {
         "blocks": [
@@ -9927,7 +9927,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-02",
+      "scheduled_on": "2026-12-05",
       "title": "Ноги · присед",
       "variant": {
         "blocks": [
@@ -10038,7 +10038,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-02",
+      "scheduled_on": "2026-12-05",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -10226,7 +10226,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-03",
+      "scheduled_on": "2026-12-06",
       "title": "Жим · объём",
       "variant": {
         "blocks": [
@@ -10423,7 +10423,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-04",
+      "scheduled_on": "2026-12-07",
       "title": "Ноги · задняя цепь",
       "variant": {
         "blocks": [
@@ -10607,7 +10607,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-05",
+      "scheduled_on": "2026-12-08",
       "title": "Колено · укрепление",
       "variant": {
         "blocks": [
@@ -10843,7 +10843,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-05",
+      "scheduled_on": "2026-12-08",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -11045,7 +11045,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-06",
+      "scheduled_on": "2026-12-09",
       "title": "Верх · толчок",
       "variant": {
         "blocks": [
@@ -11257,7 +11257,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-07",
+      "scheduled_on": "2026-12-10",
       "title": "Верх · тяга",
       "variant": {
         "blocks": [
@@ -11398,7 +11398,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-08",
+      "scheduled_on": "2026-12-11",
       "title": "Ноги · присед",
       "variant": {
         "blocks": [
@@ -11509,7 +11509,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-08",
+      "scheduled_on": "2026-12-11",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -11697,7 +11697,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-09",
+      "scheduled_on": "2026-12-12",
       "title": "Жим · объём · разгрузка",
       "variant": {
         "blocks": [
@@ -11894,7 +11894,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-10",
+      "scheduled_on": "2026-12-13",
       "title": "Ноги · задняя цепь · разгрузка",
       "variant": {
         "blocks": [
@@ -12078,7 +12078,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-11",
+      "scheduled_on": "2026-12-14",
       "title": "Колено · укрепление",
       "variant": {
         "blocks": [
@@ -12189,7 +12189,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-11",
+      "scheduled_on": "2026-12-14",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -12391,7 +12391,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-12",
+      "scheduled_on": "2026-12-15",
       "title": "Верх · толчок · разгрузка",
       "variant": {
         "blocks": [
@@ -12766,7 +12766,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-13",
+      "scheduled_on": "2026-12-16",
       "title": "Верх · тяга · разгрузка",
       "variant": {
         "blocks": [
@@ -12907,7 +12907,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-14",
+      "scheduled_on": "2026-12-17",
       "title": "Ноги · присед · разгрузка",
       "variant": {
         "blocks": [
@@ -13018,7 +13018,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-15",
+      "scheduled_on": "2026-12-17",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -13128,7 +13128,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-15",
+      "scheduled_on": "2026-12-17",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -13291,7 +13291,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-16",
+      "scheduled_on": "2026-12-18",
       "title": "Контрольный день",
       "variant": {
         "blocks": [
@@ -13402,7 +13402,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-17",
+      "scheduled_on": "2026-12-19",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -13590,7 +13590,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-18",
+      "scheduled_on": "2026-12-20",
       "title": "Жим · объём",
       "variant": {
         "blocks": [
@@ -13787,7 +13787,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-19",
+      "scheduled_on": "2026-12-21",
       "title": "Ноги · задняя цепь",
       "variant": {
         "blocks": [
@@ -13971,7 +13971,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-20",
+      "scheduled_on": "2026-12-22",
       "title": "Колено · укрепление",
       "variant": {
         "blocks": [
@@ -14082,7 +14082,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-20",
+      "scheduled_on": "2026-12-22",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -14435,7 +14435,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-21",
+      "scheduled_on": "2026-12-23",
       "title": "Верх · толчок",
       "variant": {
         "blocks": [
@@ -14647,7 +14647,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-22",
+      "scheduled_on": "2026-12-24",
       "title": "Верх · тяга",
       "variant": {
         "blocks": [
@@ -14788,7 +14788,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-23",
+      "scheduled_on": "2026-12-25",
       "title": "Ноги · присед",
       "variant": {
         "blocks": [
@@ -14899,7 +14899,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-24",
+      "scheduled_on": "2026-12-25",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -15087,7 +15087,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-25",
+      "scheduled_on": "2026-12-26",
       "title": "Жим · объём · разгрузка",
       "variant": {
         "blocks": [
@@ -15284,7 +15284,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-26",
+      "scheduled_on": "2026-12-27",
       "title": "Ноги · задняя цепь · разгрузка",
       "variant": {
         "blocks": [
@@ -15468,7 +15468,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-27",
+      "scheduled_on": "2026-12-28",
       "title": "Колено · укрепление",
       "variant": {
         "blocks": [
@@ -15578,7 +15578,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-27",
+      "scheduled_on": "2026-12-28",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -15751,7 +15751,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-28",
+      "scheduled_on": "2026-12-29",
       "title": "Верх · толчок · разгрузка",
       "variant": {
         "blocks": [
@@ -15862,7 +15862,7 @@
           }
         ]
       },
-      "scheduled_on": "2026-12-29",
+      "scheduled_on": "2026-12-30",
       "title": "Восстановление",
       "variant": {
         "blocks": [
@@ -18688,7 +18688,7 @@
       {
         "from": "2026-11-20",
         "reason": "Болезнь",
-        "to": "2026-11-21"
+        "to": "2026-11-25"
       }
     ],
     "started_on": "2026-09-21",

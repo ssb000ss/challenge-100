@@ -140,7 +140,7 @@ TRICEPS = {"rope_pushdown", "tricep_pushdown", "push_up_close", "close_grip_benc
 # про длинную головку трицепса.
 REFUSED = {"db_overhead_extension": 29, "rope_overhead_extension": 29}
 SETS_RE = re.compile(r"^\s*(\d+)\s*×")
-TEST_DAYS = {28, 56, 84, 100}
+TEST_DAYS = {28, 60, 84, 100}
 HARD_TYPES = {"bench_heavy", "bench_volume", "legs", "legs_b", "pull", "test"}
 PRESSES = {"bb_bench_press", "close_grip_bench"}
 # Рабочих подходов в дне. Было 24 под окно 45 минут; с 04.11 окно час, а после

@@ -190,7 +190,7 @@ label{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform
     <div class="blk">
       <h3>Цель</h3>
       <div class="it"><div class="nm"><b>Вернуть былую форму и кондицию</b><em>Главное. Показатели ниже — мотиваторы</em></div></div>
-      <div class="it"><div class="nm"><b>Жим лёжа 110 кг на раз</b><em>Старт 78 (расчётный), день 28 — 100 кг на раз. Контрольные дни 56 и 84 — на повторы, день 100 — максимум</em></div></div>
+      <div class="it"><div class="nm"><b>Жим лёжа 110 кг на раз</b><em>Старт 78 (расчётный), день 28 — 100 кг на раз. Контрольные дни 60 и 84 — на повторы, день 100 — максимум</em></div></div>
       <div class="it"><div class="nm"><b>Награда</b><em>Мотоцикл</em></div></div>
     </div>
   </section>
@@ -693,7 +693,7 @@ function renderProg(d){
     '<div class="kv"><span>Старт</span><span>'+state.started_on+'</span></div></div>'+
     '<div class="blk"><h3>Цель</h3><div class="kv"><span>Жим лёжа на раз</span><span>110 кг</span></div>'+
     '<div class="kv"><span>Лучший жим</span><span>'+(state.bench_max||78)+' кг</span></div>'+
-    '<div class="kv"><span>Контрольные дни</span><span>28 · 56 · 84 · 100</span></div></div>';
+    '<div class="kv"><span>Контрольные дни</span><span>28 · 60 · 84 · 100</span></div></div>';
   const notes=Object.keys(logs).map(Number).filter(i=>logs[String(i)].note).sort((a,b)=>b-a);
   if(notes.length){
     h+='<div class="blk"><h3>Заметки</h3>';

@@ -263,6 +263,7 @@ async function boot(){
     state = {started_on:"2026-09-21", swaps_left:3, dayoff_left:1, status:"active", bench_max:78};
   if(typeof state.swaps_left!=="number")  state.swaps_left=3;
   if(typeof state.dayoff_left!=="number") state.dayoff_left=1;
+  catchUpToPlan();
 
   render();
 }
@@ -292,6 +293,19 @@ function pausedDays(){
     const days = Math.round((to - parseLocalDate(p.from)) / DAY_MS) + 1;
     return n + Math.max(0, days);
   }, 0);
+}
+// 27.11: счётчик обгона отстал от плана на день (сдвоенный день когда-то закрыт
+// не в свою дату), и после паузы приложение показывало ему вчерашний жим вместо
+// сегодняшней тяги. Даты в data.json — план, который генератор уже посчитал
+// с паузами и парами: если на сегодня в нём стоит день дальше счётчика,
+// счётчик догоняет план. Только вверх — как и при загрузке.
+function catchUpToPlan(){
+  const t=localMidnight(new Date());
+  const iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;
+  const planned=Object.keys(days).map(Number).filter(d=>days[String(d)].scheduled_on===iso);
+  if(!planned.length) return;
+  const gap=Math.min(...planned)-todayNum();
+  if(gap>0) put("state/main", {...state, day_offset:(state.day_offset||0)+gap});
 }
 // текущий день = по календарю: день 1 — дата старта. Round() гасит сдвиг перехода на летнее время
 function todayNum(){

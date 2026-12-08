@@ -508,7 +508,7 @@ function renderToday(d){
   h+=dayHtml(plan, use, done);
 
   if(canDouble)
-    h+='<div class="rules" style="border-style:solid;border-color:var(--brass);text-align:center;color:var(--brass2)">Сдвоенный день: он стоит на ту же дату. Закроешь — сто дней уложатся до 31 декабря.</div>';
+    h+='<div class="rules" style="border-style:solid;border-color:var(--brass);text-align:center;color:var(--brass2)">Сдвоенный день: он стоит на ту же дату. Закроешь — сто дней уложатся до 30 декабря.</div>';
   if(future){
     h+='<div class="rules" style="border-style:solid;border-color:var(--brass);text-align:center;color:var(--brass2)">Это завтрашний день. Галочки откроются завтра.</div>';
     el.innerHTML=h; wireNav(cur);
@@ -608,9 +608,20 @@ function wireToday(d, req, total){
     l.items=currentDone();
     logs[String(d)]=l;
     await put("logs/"+d, l);
+    // 08.12: на дату отдыха приходится несколько номеров дня — закрываются одной галочкой
+    let last=d;
+    const own=days[String(d)];
+    while(own && own.day_type==="light2"){
+      const nx=days[String(last+1)];
+      if(!nx || nx.day_type!=="light2" || nx.scheduled_on!==own.scheduled_on || isClosed(logs[String(last+1)])) break;
+      last++;
+      const rl={outcome:"done", closed_at:l.closed_at, items:requiredIdx(nx.payload)};
+      logs[String(last)]=rl;
+      await put("logs/"+last, rl);
+    }
     // закрыл сдвоенный день — значит ушёл на день вперёд календаря
-    if(d > todayNum()){
-      state={...state, day_offset:(state.day_offset||0)+(d-todayNum())};
+    if(last > todayNum()){
+      state={...state, day_offset:(state.day_offset||0)+(last-todayNum())};
       await put("state/main", state);
     }
     viewDay=todayNum();

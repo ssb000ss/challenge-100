@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data.json"
@@ -140,7 +141,7 @@ TRICEPS = {"rope_pushdown", "tricep_pushdown", "push_up_close", "close_grip_benc
 # про длинную головку трицепса.
 REFUSED = {"db_overhead_extension": 29, "rope_overhead_extension": 29}
 SETS_RE = re.compile(r"^\s*(\d+)\s*×")
-TEST_DAYS = {28, 60, 84, 100}
+TEST_DAYS = {28, 60, 100}   # 84 снят 08.12 вместе с перестройкой хвоста
 HARD_TYPES = {"bench_heavy", "bench_volume", "legs", "legs_b", "pull", "test"}
 PRESSES = {"bb_bench_press", "close_grip_bench"}
 # Рабочих подходов в дне. Было 24 под окно 45 минут; с 04.11 окно час, а после
@@ -159,7 +160,7 @@ def check_arm_volume(days: dict, errors: list[str]) -> None:
     иногда ловит все четыре.
     Контрольные и разгрузочные недели считаются отдельно и не проверяются, как и
     неделя рядом с контрольным днём: там по два дня отдыха, и это сделано нарочно."""
-    for start in range(29, 93, 8):
+    for start in range(29, TAIL_FROM - 7, 8):   # хвост с 09.12 считается по датам
         week = list(range(start, start + 8))
         if any(days[str(i)]["day_type"] == "test" or "разгрузка" in days[str(i)]["title"]
                or i - 1 in TEST_DAYS or i + 1 in TEST_DAYS for i in week):
@@ -178,6 +179,77 @@ def check_arm_volume(days: dict, errors: list[str]) -> None:
         for name, n in sorted(counts.items()):
             if not 11 <= n <= 21:
                 errors.append(f"days {start}-{start + 7}: {n} {name} sets, outside the 11-21 corridor")
+
+
+TAIL_FROM = 67   # с 09.12 дни расписаны по датам: на дату отдыха приходится три номера
+# Группы мышц для проверки восстановления. Разминка, заминка и защита плеча не
+# считаются: это подготовка и профилактика, а не нагрузка на группу.
+MUSCLES = {
+    "грудь и трицепс": PRESSES | TRICEPS | {"landmine_shoulder_press", "db_incline_press", "push_up"},
+    "бицепс": BICEPS,
+    "спина": {"assisted_pull_up", "neutral_pull_up", "lat_pulldown_neutral", "seated_row", "db_row",
+              "chest_supported_row"},
+    "квадрицепс": {"back_squat", "leg_press", "hack_squat", "goblet_squat", "split_squat", "step_up",
+                   "reverse_lunge", "wall_sit", "tke_band", "leg_extension", "box_step_up", "lateral_step_up"},
+    "задняя цепь": {"rdl_bb", "hip_thrust_machine", "kb_swing", "kb_deadlift", "leg_curl", "seated_leg_curl"},
+}
+NOT_LOAD = ("Разминка", "Заминка", "Защита плеча")
+
+
+def groups_of(day: dict) -> set[str]:
+    found: set[str] = set()
+    for b in day["payload"]["blocks"]:
+        if b["label"].startswith(NOT_LOAD):
+            continue
+        if "хват" in b["label"].lower() and b["label"].startswith("Хват"):
+            found.add("хват")
+        for item in b["items"]:
+            found |= {g for g, moves in MUSCLES.items() if item["movement"] in moves}
+    return found
+
+
+def by_date(days: dict, first: int) -> dict:
+    out: dict = {}
+    for n in range(first, 101):
+        out.setdefault(date.fromisoformat(days[str(n)]["scheduled_on"]), []).append(days[str(n)])
+    return out
+
+
+def check_muscle_rest(days: dict, errors: list[str]) -> None:
+    """08.12, его слова: «чтобы не перегружать части мышц… мышцы должны
+    восстанавливаться». Группа мышц не работает две календарные даты подряд —
+    по датам, а не по номерам: на одну дату может приходиться несколько номеров.
+    Проверяется хвост с дня TAIL_FROM и день перед ним."""
+    dates = by_date(days, TAIL_FROM - 1)
+    for on, group in sorted(dates.items()):
+        prev = dates.get(on - timedelta(days=1))
+        if not prev:
+            continue
+        shared = set().union(*map(groups_of, prev)) & set().union(*map(groups_of, group))
+        if shared:
+            errors.append(f"{on}: {', '.join(sorted(shared))} second day running")
+        if len(group) > 1 and any(d["day_type"] != "light2" for d in group[1:]):
+            errors.append(f"{on}: workout stacked on a date that already has a day")
+
+
+def check_tail_arms(days: dict, errors: list[str]) -> None:
+    """Коридор рук в хвосте — по восьми календарным датам, как цикл в 4 дня × 2."""
+    dates = sorted(by_date(days, TAIL_FROM).items())
+    for k in range(0, len(dates) - 7, 8):
+        week = [d for _, group in dates[k:k + 8] for d in group]
+        if any(d["day_type"] == "test" or "разгрузка" in d["title"] or "подводка" in d["title"] for d in week):
+            continue
+        counts = {"biceps": 0, "triceps": 0}
+        for day in week:
+            for b in day["payload"]["blocks"]:
+                for item in b["items"]:
+                    m = SETS_RE.match(item["text"])
+                    n = int(m.group(1)) if m else 0
+                    counts["biceps"] += n if item["movement"] in BICEPS else 0
+                    counts["triceps"] += n if item["movement"] in TRICEPS else 0
+        for name, n in sorted(counts.items()):
+            if not 11 <= n <= 21:
+                errors.append(f"{dates[k][0]}: {n} {name} sets in 8 dates, outside the 11-21 corridor")
 
 
 def planned_seconds(day: dict) -> int:
@@ -293,6 +365,8 @@ def validate(data: dict) -> list[str]:
     check_titles(days, errors)
     check_arm_volume(days, errors)
     check_recovery(days, errors)
+    check_muscle_rest(days, errors)
+    check_tail_arms(days, errors)
     check_timings(days, errors)
     check_refused(days, errors)
     check_bonus_blocks(days, errors)

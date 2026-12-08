@@ -363,13 +363,17 @@ DELT = {1: 5, 2: 5, 3: 7.5, 4: 7.5}
 # молотковым хватом на брахиалис: он лежит под бицепсом и добавляет руке
 # толщину, а не только «шишку». Пара движений закреплена за днём, чтобы вес
 # было с чем сравнивать неделя к неделе.
-ARM_PAIR = {"pull": ("incline_curl", "rope_pushdown"),
-            "bench_volume": ("cable_curl", "tricep_pushdown"),
-            "legs_b": ("hammer_curl", "push_up_close"),
-            # Лёгкий день колена несёт четвёртый блок рук: там есть запас по
-            # времени, а руки — заявленный приоритет. Своя пара, чтобы было
-            # с чем сравнивать неделя к неделе и чтобы program не повторялась.
-            "knee": ("db_curl", "rope_pushdown")}
+# 08.12, его слова: «чтобы не перегружать части мышц… мышцы должны
+# восстанавливаться». Раньше руки стояли в четырёх днях из восьми, из них три
+# подряд (объёмный жим → задняя цепь → колено), а трицепс шёл в день тяги сразу
+# после жима. Теперь бицепс живёт только в дне тяги, трицепс — только в жимовых
+# днях: тяга и жим стоят через день друг от друга, и каждая голова руки
+# отдыхает минимум трое суток.
+ARM_DAY = {"pull": ("incline_curl", "hammer_curl", "reverse_curl"),
+           "bench_volume": ("tricep_pushdown", "rope_pushdown", "push_up_close"),
+           # день колена остался только в прожитой истории
+           "knee": ("db_curl", "rope_pushdown")}
+ARM_LABEL = {"pull": "Руки · бицепс", "bench_volume": "Руки · трицепс", "knee": "Руки"}
 PER_HAND = {"incline_curl", "hammer_curl", "db_curl"}
 BODYWEIGHT_ARM = {"push_up_close": ["4 × 12", "4 × 15", "4 × 18", "3 × 15"]}
 ARM_NOTES = {
@@ -400,28 +404,29 @@ ARM_START = {  # рабочий вес первой недели блока, +2.
 # объёмного жима, где не тянешь и хват свежий: это брахиорадиалис и предплечье,
 # то есть видимая толщина руки. Так недельный объём бицепса остаётся в коридоре
 # и без пампинг-дня.
-ARM_THIRD = {"bench_volume": "reverse_curl"}
 ARM_THIRD_SETS = ["3 × 12", "3 × 15", "4 × 12", "2 × 15"]
 
 
-def arm_text(move: str, block: int, i: int) -> str:
+def reps_of(scheme: str) -> str:
+    return scheme.split("×", 1)[1].strip()
+
+
+def arm_text(move: str, block: int, i: int, sets: int) -> str:
+    if move == "reverse_curl":
+        return f"{sets} × {reps_of(ARM_THIRD_SETS[min(i, 3)])} · гриф 20 кг"
     if move in BODYWEIGHT_ARM:
-        return BODYWEIGHT_ARM[move][min(i, 3)]
+        return f"{sets} × {reps_of(BODYWEIGHT_ARM[move][min(i, 3)])}"
     weight = ARM_START[move][block] + (2.5 if i == 2 else 0)
-    return f"{ARM_SETS[min(i, 3)]} · {kg(weight)} кг" + (" в руке" if move in PER_HAND else "")
+    return f"{sets} × {reps_of(ARM_SETS[min(i, 3)])} · {kg(weight)} кг" + (" в руке" if move in PER_HAND else "")
 
 
 def arm_block(dtype: str, block: int, i: int) -> dict:
-    """Бицепс и трицепс — антагонисты: суперсетом прямая работа на руки
-    укладывается в шесть минут и не выносит день за обеденное окно."""
-    pair = ARM_PAIR[dtype]
-    step = "отжимания: добрал все повторы — в следующий раз подход длиннее" \
-        if pair[1] in BODYWEIGHT_ARM else STEP_UP
-    moves = [it(m, arm_text(m, block, i), ARM_NOTES[m]) for m in pair]
-    third = ARM_THIRD.get(dtype)
-    if third:
-        moves.append(it(third, f"{ARM_THIRD_SETS[min(i, 3)]} · гриф 20 кг", ARM_NOTES[third]))
-    return blk("Суперсет · руки", moves, "чередуй подходы, отдых 45 секунд · " + step)
+    """Одна голова руки за день: первое движение 4 подхода, остальные по 3,
+    на разгрузке на подход меньше. 10 подходов за день, день рук раз в четыре."""
+    cut = 1 if i == 3 else 0
+    moves = [it(m, arm_text(m, block, i, (4 if k == 0 else 3) - cut), ARM_NOTES[m])
+             for k, m in enumerate(ARM_DAY[dtype])]
+    return blk(ARM_LABEL[dtype], moves, "отдых 60 секунд · " + STEP_UP)
 
 
 LEGS_MAIN = {
@@ -541,10 +546,8 @@ def bench_heavy(d: int, block: int, i: int, n: int) -> dict:
         # Прямая работа на трицепс уехала в три отдельных дня, поэтому здесь
         # второе движение — тяжёлый жим, а не добивка разгибаниями.
         # antagonist supersets keep the day inside the 45-minute lunch window
-        blocks += [
-            blk("Суперсет · жим + тяга", [items[1], it("chest_supported_row", f"3 × 12 · {kg(row)} кг", "упор грудью — спина разгружена")],
-                "чередуй подходы, отдых 60 секунд"),
-        ]
+        # 08.12: тяга отсюда ушла — назавтра день тяги, и спина шла бы два дня подряд.
+        blocks.append(blk("Узкий жим", [items[1]], "отдых 90 секунд"))
         # Ландмайн переехал сюда с объёмного дня 30.10. С 04.11 стоит во всех
         # тяжёлых днях: потолок стал часом, и уступать место больше не нужно.
         blocks.append(blk("Плечи", [it("landmine_shoulder_press", f"3 × 10 на руку · {plates(LANDMINE[block])}",
@@ -557,52 +560,40 @@ def bench_heavy(d: int, block: int, i: int, n: int) -> dict:
         ]
     else:
         blocks.append(shoulder_block(face, block, row))
-    if d < 99:
-        blocks.append(grip_block(block, deload, pull_day=False))
+    # Хват только в дне тяги (08.12): здесь он шёл третьим днём подряд с тягой и задней цепью.
     blocks.append(cooldown("pec_stretch_doorway"))
     return {"subtitle": p["sub"], "minutes": 45, "rules": rules(d, True), "blocks": blocks}
 
 
 def bench_volume(d: int, block: int, i: int, n: int) -> dict:
     ramp, main = BV[block][i]
-    row = pick([40, 45, 45, 50, 50, 55, 55, 60, 60, 65, 65, 70], n)
     face = {1: 25, 2: 27.5, 3: 30, 4: 30}[block]
     sets, weight = main.split(", ")
-    # Подсобная тяга уступает место главному движению: в неделях, где жим идёт
-    # пятью-шестью подходами, день иначе вылезает за 24 рабочих подхода.
-    row_sets = 3 if int(sets.split("×")[0]) <= 4 else 2
     blocks = [
         blk("Разминка", warmup(5) + [ramp_item(ramp)]),
         blk("Основной блок", [it("bb_bench_press", main, "темп: 2 секунды вниз, мощно вверх")],
             "отдых 90 секунд"),
-        blk("Спина", [it("chest_supported_row", f"{row_sets} × 12 · {kg(row)} кг", "упор грудью — спина разгружена")]),
         arm_block("bench_volume", block, i),
         shoulder_block(face, block, None),
+        knee_block(block, short=True),
         blk("Финишер · 5 минут", [it("air_bike", MINI_FINISHER[block])], "интервалы"),
     ]
     return {"subtitle": f"Объём. Жим {weight}, {sets}.", "minutes": 45, "rules": rules(d, True), "blocks": blocks}
 
 
-def pull(d: int, block: int, i: int, w: int, deload: bool, taper: bool, n: int) -> dict:
+def pull(d: int, block: int, i: int, deload: bool) -> dict:
+    """Спина, бицепс, хват — и ничего чужого (08.12). Махи ушли: вчера жим и
+    ландмайн. Колено ушло: завтра ноги. Хват стоит каждый раз, но только здесь."""
     (v_move, v_list), (h_move, h_list) = PULL[block]
-    # Чередование по номеру сессии, а не по календарной неделе: при цикле в
-    # восемь дней неделя перестала совпадать с сессией, и махи выпадали.
-    delt = "db_rear_delt_fly" if n % 2 == 0 else "db_lateral_raise"
-    delt_kg = max(5, DELT[block] - (2.5 if deload else 0))
     blocks = [
-        blk("Разминка", warmup(6) + [it("face_pull", "2 × 15", "лёгкий вес")]),
+        blk("Разминка", warmup(6)),
         blk("Основной блок", [it(v_move, pick(v_list, i), COUNTERWEIGHT_DOWN if "assisted" in v_move else STEP_UP),
                               it(h_move, pick(h_list, i))], "отдых 90 секунд"),
-        blk("Плечи", [it(delt, f"3 × 15 · {kg(delt_kg)} кг в руке", "до уровня плеч, не выше")]),
-        knee_block(block, short=True),
         arm_block("pull", block, i),
+        grip_block(block, deload, pull_day=True),
+        cooldown("lat_stretch"),
     ]
-    if w % 2 == 0:
-        blocks.append(grip_block(block, deload, pull_day=True))
-    elif not taper and not deload:
-        blocks.append(finisher_block(block))
-    blocks.append(cooldown("lat_stretch"))
-    return {"subtitle": "Спина, задняя дельта, колено, руки.", "minutes": 45, "rules": rules(d, True), "blocks": blocks}
+    return {"subtitle": "Спина, бицепс, хват.", "minutes": 45, "rules": rules(d, True), "blocks": blocks}
 
 
 # Присед со штангой: двойная прогрессия (5 × 5 → 5 × 6 → +10 кг). Осевая нагрузка с дня 22,
@@ -671,11 +662,10 @@ def legs_b(d: int, block: int, i: int, deload: bool) -> dict:
         blk("Суперсет · изоляция", [it(LEGS_B_CURL[block], f"3 × 12 · {curl} кг"),
                                     it(LEGS_B_CALF[block], f"2 × 15 · {calf} кг")],
             "чередуй подходы, отдых 60 секунд"),
-        arm_block("legs_b", block, i),
-        leg_grip_block(block, deload),
+        knee_block(block, short=True),
         cooldown("hip_flexor_stretch"),
     ]
-    return {"subtitle": "Задняя цепь, ягодичные, руки.", "minutes": 45, "rules": rules(d, True), "blocks": blocks}
+    return {"subtitle": "Задняя цепь, ягодичные, колено.", "minutes": 45, "rules": rules(d, True), "blocks": blocks}
 
 
 def short_day(d: int, block: int, i: int) -> dict:
@@ -826,9 +816,11 @@ def rep_test(d: int) -> dict:
 
 
 def final_test(d: int) -> dict:
-    test = blk("Тест жима", [it("bb_bench_press", "попытки: 100 кг → 110 кг → 120 кг, по одному повтору",
+    # 08.12: на контрольном дне 60 было 90 × 5 и 100 × 2, 110 на раз не пошёл —
+    # расчётный максимум 105–107. Попытка 120 снята: это травма, а не результат.
+    test = blk("Тест жима", [it("bb_bench_press", "попытки: 100 кг → 110 кг, по одному повтору",
                                 "разминка: 20 кг × 10 · 40 кг × 5 · 60 кг × 3 · 80 кг × 2 · 90 кг × 1 · "
-                                "если 110 шло на пределе — 120 не ставь, это травма, а не результат")],
+                                "100 тяжёлая — на 110 не выходи, сотня и есть результат")],
                "отдых 4–5 минут · страхующий обязателен · галочка = попытки сделаны, не обязательно взяты")
     return {"subtitle": "Финал. Жим на максимум, отжимания, вис, замеры. Сравни с днём 1.",
             "minutes": 55, "rules": "Сегодня подводишь итог 100 дней, а не одного подхода. " + rules(d, False),
@@ -876,7 +868,7 @@ def build_payload(d: int, dtype: str, block: int, i: int, n: int, deload: bool =
         case "bench_volume":
             return bench_volume(d, block, i, n)
         case "pull":
-            return pull(d, block, i, w, deload, taper, n)
+            return pull(d, block, i, deload)
         case "legs":
             return legs_a(d, block, i, w, deload, taper, n)
         case "legs_b":
@@ -919,6 +911,8 @@ def reschedule(data: dict) -> None:
         for frm, to in sorted(pauses):
             if on >= frm:
                 on += timedelta(days=(to - frm).days + 1)
+        if d in TAIL:
+            on = TAIL[d][3]
         data["days"][str(d)]["scheduled_on"] = on.isoformat()
 
 
@@ -929,7 +923,7 @@ def reschedule(data: dict) -> None:
 # четвёртый день. Бег убран в тот же день; колено вернулось отдельным лёгким
 # днём и осталось коротким блоком в дне тяги.
 WEEK = ["bench_heavy", "pull", "legs", "light2", "bench_volume", "legs_b", "knee", "light2"]
-TEST_DAYS = {28, 60, 84, 100}
+TEST_DAYS = {28, 60, 100}   # 84 снят 08.12: финал через 16 дней, тест на 03.12 уже был
 # Заголовок дня обязан следовать типу: иначе день с жимом остаётся подписан
 # «Бассейн» от прошлого каркаса, и в приложении видно одно, а делаешь другое.
 TITLES = {"bench_heavy": "Верх · толчок", "bench_volume": "Жим · объём", "pull": "Верх · тяга",
@@ -977,6 +971,8 @@ def retype_days(days: dict, keep: set[int]) -> None:
             dtype = "light2"
         else:
             dtype, cursor = WEEK[cursor % len(WEEK)], cursor + 1
+        if d in TAIL:
+            dtype = TAIL[d][0]
         if d not in keep:
             days[str(d)]["day_type"] = dtype
 
@@ -1026,6 +1022,46 @@ EXTRA_REST = {34}
 # (27.11, его выбор вместо финала 02.01): на следующий день после теста 84 сразу
 # объёмный жим, финал идёт наутро после подводки 98.
 EXTRA_DOUBLE = {62, 66, 74, 82, 83, 85, 93, 99}
+
+
+# 08.12, его слова: «в любом случае закончим 30.12.26», дни восстановления —
+# полноценные, и «нужно не забывать о том, что мышцы должны восстанавливаться».
+# С 09.12 по 30.12 — 22 даты на 34 номера дней. Поэтому хвост расписан по датам
+# явно: цикл «жим · тяга · ноги · отдых», каждая группа мышц отдыхает минимум
+# трое суток, а дни отдыха — настоящие даты без тренировки, и на каждую такую
+# дату приходится три номера программы (закрываются одной галочкой).
+# Тренировок в хвосте 16 вместо 24: ушли отдельные дни колена (колено идёт
+# блоком в жиме и задней цепи), контрольный день 84 и часть объёма.
+# Запись: (тип, блок таблиц, индекс записи) или ("rest", сколько номеров).
+TAIL_FROM = 67
+TAIL_START = date(2026, 12, 9)
+TAIL_PLAN = [
+    ("bench_heavy", 4, 0), ("pull", 3, 1), ("legs", 3, 1), ("rest", 3),          # 09–12.12
+    ("bench_volume", 4, 2), ("pull", 3, 2), ("legs_b", 3, 1), ("rest", 3),       # 13–16.12
+    ("bench_heavy", 4, 1), ("pull", 4, 0), ("legs", 3, 2), ("rest", 3),          # 17–20.12
+    ("bench_volume", 4, 1), ("pull", 4, 0), ("legs_b", 3, 2), ("rest", 3),       # 21–24.12
+    ("bench_heavy", 4, 2), ("pull", 4, 1), ("rest", 3),                          # 25–27.12
+    ("bench_heavy", 4, 3), ("rest", 3),                                          # 28–29.12
+    ("test", 4, 0),                                                              # 30.12
+]
+
+
+def tail_days() -> dict[int, tuple[str, int, int, date]]:
+    """Номер дня → (тип, блок, индекс записи, дата)."""
+    out: dict[int, tuple[str, int, int, date]] = {}
+    d = TAIL_FROM
+    for k, entry in enumerate(TAIL_PLAN):
+        on = TAIL_START + timedelta(days=k)
+        if entry[0] == "rest":
+            for _ in range(entry[1]):
+                out[d], d = ("light2", 4, 0, on), d + 1
+        else:
+            out[d], d = (entry[0], entry[1], entry[2], on), d + 1
+    assert d == 101, f"хвост закрывает дни до {d - 1}, а нужно до 100"
+    return out
+
+
+TAIL = tail_days()
 
 
 def frozen_days(data: dict) -> set[int]:
@@ -1230,9 +1266,14 @@ def build(data: dict) -> dict:
         if d in KEEP_DAYS or d in done:
             continue
         i = block_index(k, total[(block, dtype)])
+        if d in TAIL:
+            _, block, i, _ = TAIL[d]
+            day["block"] = block
         deload = i == 3
         title = title_for(d, dtype)
-        if deload and dtype in ("bench_heavy", "bench_volume", "legs", "pull", "legs_b"):
+        if deload and dtype == "bench_heavy" and block == 4:
+            title += " · подводка"
+        elif deload and dtype in ("bench_heavy", "bench_volume", "legs", "pull", "legs_b"):
             title += " · разгрузка"
         day["title"] = title
         day["payload"] = apply_re_entry(d, build_payload(d, dtype, block, i, n, deload))

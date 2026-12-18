@@ -613,9 +613,9 @@ def bench_volume(d: int, block: int, i: int, n: int) -> dict:
 # разведений, жима над головой и растяжки груди в дверном проёме: именно они
 # нагружают акромиально-ключичный сустав.
 PRESS_LIGHT = [  # (вес гантели, схема жима) — ступени без боли, не к максимуму
-    (15, "4 × 10"),
     (17.5, "4 × 10"),
-    (15, "3 × 8"),    # подводка к финалу: свежо и коротко
+    (20, "4 × 10"),
+    (17.5, "3 × 8"),    # подводка к финалу: свежо и коротко
 ]
 PAIN_RULE = ("боль выше 2 из 10 или острая точечная у конца ключицы — подход не делай, "
              "в заметку: что и на каком подходе. Галочка = сколько сделал без боли")
@@ -646,13 +646,23 @@ def press_light(d: int, block: int, i: int) -> dict:
             "minutes": 45, "rules": rules(d, True), "blocks": blocks}
 
 
+# 18.12: подтягивания — это вис и рука над головой, а на конце ключицы боль.
+# Вместо них тяга блока нейтральным хватом: амплитуду можно сократить, если колет.
+PULLDOWN_INSTEAD = {86: "4 × 10 · 90 кг", 92: "3 × 10 · 85 кг"}
+PULLDOWN_NOTE = ("нейтральный хват, тянешь к верху груди, локти вниз и назад · колет вверху — "
+                 "амплитуду короче, колет в любой точке — подход не делай, в заметку")
+
+
 def pull(d: int, block: int, i: int, deload: bool) -> dict:
     """Спина, бицепс, хват — и ничего чужого (08.12). Махи ушли: вчера жим и
     ландмайн. Колено ушло: завтра ноги. Хват стоит каждый раз, но только здесь."""
     (v_move, v_list), (h_move, h_list) = PULL[block]
+    if d in PULLDOWN_INSTEAD:
+        v_move, v_list = "lat_pulldown_neutral", [PULLDOWN_INSTEAD[d]]
     blocks = [
         blk("Разминка", warmup(6)),
-        blk("Основной блок", [it(v_move, pick(v_list, i), COUNTERWEIGHT_DOWN if "assisted" in v_move else STEP_UP),
+        blk("Основной блок", [it(v_move, pick(v_list, i), PULLDOWN_NOTE if d in PULLDOWN_INSTEAD
+                                 else COUNTERWEIGHT_DOWN if "assisted" in v_move else STEP_UP),
                               it(h_move, pick(h_list, i))], "отдых 90 секунд"),
         arm_block("pull", block, i),
         grip_block(block, deload, pull_day=True),
@@ -671,13 +681,20 @@ SQUAT = {
 }
 
 
+# 18.12: боль на конце ключицы. Гриф на спине держится руками назад и давит на
+# трапецию рядом с суставом, а финишер дня ног несёт отжимания и фермерское
+# удержание (вис руки вниз). День 81 идёт на жиме ногами, без финишера.
+SHOULDER_SAFE_LEGS = {81}
+
+
 def legs_a(d: int, block: int, i: int, w: int, deload: bool, taper: bool, n: int) -> dict:
-    if d >= 23 and block in SQUAT:
+    if d >= 23 and block in SQUAT and d not in SHOULDER_SAFE_LEGS:
         return legs_squat(d, block, i, deload, taper, n)
     m_move, m_list, m_note = LEGS_MAIN[block]
     h_move, h_sets, h_list = LEGS_HINGE[block]
     u_move, u_list = LEGS_UNI[block]
-    finisher = finisher_block(block) if w % 2 == 1 and not taper and not deload else None
+    finisher = finisher_block(block) if w % 2 == 1 and not taper and not deload \
+        and d not in SHOULDER_SAFE_LEGS else None
     in_finisher = {x["movement"] for x in finisher["items"]} if finisher else set()
     blocks = [
         blk("Разминка", [bike(6), it("glute_bridge", "2 × 12", "включить ягодицы перед приседом")]),
@@ -722,7 +739,8 @@ def legs_b(d: int, block: int, i: int, deload: bool) -> dict:
     blocks = [
         blk("Разминка", [bike(WARMUP_BIKE_MIN), it("bird_dog", "1 × 8 на сторону")]),
         blk("Основной блок", [it("hip_thrust_machine", f"3 × 10 · {hip} кг", "пауза 1 секунда вверху"),
-                              it("rdl_bb", rdl, "штанга по бёдрам, спина нейтральная, до середины голени"),
+                              it("rdl_bb", rdl, "штанга по бёдрам, спина нейтральная, до середины голени · вес тянет вниз "
+                              "в ключице — на 20 кг легче"),
                               it("reverse_lunge", f"2 × 8 на ногу · {kg(lunge)} кг в руке", "шаг назад — колену легче")],
             "отдых 90 секунд"),
         blk("Суперсет · изоляция", [it(LEGS_B_CURL[block], f"3 × 12 · {curl} кг"),
@@ -860,8 +878,9 @@ def light_day(d: int, block: int, n: int, walk: bool) -> dict:
 
 def control_blocks() -> list[dict]:
     return [
-        blk("Контроль формы", [it("push_up", "максимум чистых повторов", "грудь касается кулака, корпус прямой"),
-                               it("dead_hang", "1 × максимум секунд")],
+        blk("Контроль формы", [it("push_up", "максимум чистых повторов", "грудь касается кулака, корпус прямой · "
+                                  "колет в ключице — остановись, сколько сделал без боли, столько и записывай"),
+                               it("dead_hang", "1 × максимум секунд", "колет в плече — слезь, запиши время")],
             "результаты — в заметку, сравни с прошлым контрольным днём"),
         shoulder_block(25, 1, None, sets=2),
         blk("Заминка", [it("walk", "1 км", "замеры в заметку: вес утром натощак · талия по пупку · "
@@ -888,7 +907,9 @@ def final_test(d: int) -> dict:
                                 "разминка: 20 кг × 10 · 40 кг × 5 · 60 кг × 3 · 80 кг × 2 · 90 кг × 1 · "
                                 "100 тяжёлая — на 110 не выходи, сотня и есть результат")],
                "отдых 4–5 минут · страхующий обязателен · галочка = попытки сделаны, не обязательно взяты · "
-               "колет точечно у конца ключицы уже на 90 кг — максимум не делай, запиши в заметку, результат это не отменяет")
+               "лестница до 80 кг: боль 3 из 10 или точечная у ключицы на любом подходе — стоп, дальше не иди · "
+               "100 только если до неё всё без боли, 110 только если 100 была лёгкой · "
+               "стоп-результат запиши в заметку, он тоже результат")
     return {"subtitle": "Финал. Жим на максимум, отжимания, вис, замеры. Сравни с днём 1.",
             "minutes": 55, "rules": "Сегодня подводишь итог 100 дней, а не одного подхода. " + rules(d, False),
             "blocks": [blk("Разминка", warmup(6)), test] + control_blocks()}
@@ -1018,7 +1039,7 @@ def title_for(d: int, dtype: str) -> str:
     if d == 100:
         return "Финал · максимум"
     if dtype == "legs" and d >= 23:
-        return "Ноги · присед"
+        return "Ноги · квадрицепс" if d in SHOULDER_SAFE_LEGS else "Ноги · присед"
     return TITLES[dtype]
 
 
@@ -1110,7 +1131,7 @@ TAIL_START = date(2026, 12, 9)
 TAIL_PLAN = [
     ("bench_heavy", 4, 0), ("pull", 3, 1), ("legs", 3, 1), ("rest", 3),          # 09–12.12
     ("bench_volume", 4, 2), ("pull", 3, 2), ("legs_b", 3, 1), ("rest", 3),       # 13–16.12
-    ("bench_heavy", 4, 1), ("pull", 4, 0), ("legs", 3, 2), ("rest", 3),          # 17–20.12
+    ("bench_heavy", 4, 1), ("pull", 4, 0), ("legs", 4, 1), ("rest", 3),          # 17–20.12
     ("press_light", 4, 0), ("pull", 4, 0), ("legs_b", 3, 2), ("rest", 3),        # 21–24.12
     ("press_light", 4, 1), ("pull", 4, 1), ("rest", 3),                          # 25–27.12
     ("press_light", 4, 2), ("rest", 3),                                          # 28–29.12

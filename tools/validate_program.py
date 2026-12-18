@@ -125,8 +125,10 @@ TITLES = {"bench_heavy": "Верх · толчок", "bench_volume": "Жим · 
 def check_titles(days: dict, errors: list[str]) -> None:
     for i in range(16, 101):
         day = days[str(i)]
+        # день 81 (19.12) без грифа на спине — жим ногами, подпись «квадрицепс»
+        squat = "Ноги · квадрицепс" if i == 81 else "Ноги · присед"
         want = "Финал · максимум" if i == 100 else \
-            ("Ноги · присед" if day["day_type"] == "legs" and i >= 23 else TITLES.get(day["day_type"]))
+            (squat if day["day_type"] == "legs" and i >= 23 else TITLES.get(day["day_type"]))
         if want and not day["title"].startswith(want):
             errors.append(f"day {i}: title «{day['title']}» does not match day_type {day['day_type']}")
 

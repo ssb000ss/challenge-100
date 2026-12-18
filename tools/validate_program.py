@@ -19,6 +19,8 @@ KETTLEBELLS = {8, 12, 16, 20, 24, 28, 32}
 # Contraindicated for the owner's joints and spine (details kept out of the repo),
 # plus kit the gym doesn't have.
 BANNED = {
+    # 18.12: боль в акромиально-ключичном суставе. Движения, которые его бьют, не ставим.
+    "pec_deck", "cable_fly", "db_fly", "push_up_wide",
     "upright_row", "bench_dip", "bar_dip", "push_up_deficit", "cuban_press",
     "kb_overhead_hold", "waiter_walk", "overhead_carry", "push_jerk", "push_press",
     "bb_strict_press", "bb_seated_press",
@@ -115,6 +117,7 @@ def check_grip_streak(days: dict, errors: list[str]) -> None:
 # not the generator's internals. A bench day labelled «Бассейн» is exactly the
 # drift that made the app show one thing while another was trained.
 TITLES = {"bench_heavy": "Верх · толчок", "bench_volume": "Жим · объём", "pull": "Верх · тяга",
+          "press_light": "Верх · щадящий",
           "legs": "Ноги · квадрицепс", "legs_b": "Ноги · задняя цепь",
           "light": "Кардио · бег", "light2": "Восстановление", "test": "Контрольный день"}
 
@@ -142,7 +145,7 @@ TRICEPS = {"rope_pushdown", "tricep_pushdown", "push_up_close", "close_grip_benc
 REFUSED = {"db_overhead_extension": 29, "rope_overhead_extension": 29}
 SETS_RE = re.compile(r"^\s*(\d+)\s*×")
 TEST_DAYS = {28, 60, 100}   # 84 снят 08.12 вместе с перестройкой хвоста
-HARD_TYPES = {"bench_heavy", "bench_volume", "legs", "legs_b", "pull", "test"}
+HARD_TYPES = {"bench_heavy", "bench_volume", "press_light", "legs", "legs_b", "pull", "test"}
 PRESSES = {"bb_bench_press", "close_grip_bench"}
 # Рабочих подходов в дне. Было 24 под окно 45 минут; с 04.11 окно час, а после
 # каждого тренировочного дня идёт день отдыха, поэтому сессия может нести больше.
@@ -185,7 +188,8 @@ TAIL_FROM = 67   # с 09.12 дни расписаны по датам: на да
 # Группы мышц для проверки восстановления. Разминка, заминка и защита плеча не
 # считаются: это подготовка и профилактика, а не нагрузка на группу.
 MUSCLES = {
-    "грудь и трицепс": PRESSES | TRICEPS | {"landmine_shoulder_press", "db_incline_press", "push_up"},
+    "грудь и трицепс": PRESSES | TRICEPS | {"landmine_shoulder_press", "db_incline_press", "push_up",
+                                            "db_floor_press", "iso_chest_press"},
     "бицепс": BICEPS,
     "спина": {"assisted_pull_up", "neutral_pull_up", "lat_pulldown_neutral", "seated_row", "db_row",
               "chest_supported_row"},
@@ -237,7 +241,9 @@ def check_tail_arms(days: dict, errors: list[str]) -> None:
     dates = sorted(by_date(days, TAIL_FROM).items())
     for k in range(0, len(dates) - 7, 8):
         week = [d for _, group in dates[k:k + 8] for d in group]
-        if any(d["day_type"] == "test" or "разгрузка" in d["title"] or "подводка" in d["title"] for d in week):
+        # щадящие дни (плечо) трицепс не добирают намеренно — их окна не проверяем
+        if any(d["day_type"] in ("test", "press_light") or "разгрузка" in d["title"] or "подводка" in d["title"]
+               for d in week):
             continue
         counts = {"biceps": 0, "triceps": 0}
         for day in week:

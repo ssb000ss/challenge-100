@@ -643,7 +643,7 @@ def press_light(d: int, block: int, i: int) -> dict:
             it("band_external_rotation", f"2 × 15 · резина {ER_BAND[block]}")],
             "отдых 45 секунд · блок обязательный: это то, что держит лопатку"),
     ]
-    if not taper:
+    if i == 0:   # 21.12: колено только здесь и 23.12, на 25.12 ноги отдыхают до финала
         blocks.append(knee_block(block, short=True))
     return {"subtitle": "Щадящий верх: жим гантелей с пола без боли, трицепс, задняя дельта.",
             "minutes": 45, "rules": rules(d, True), "blocks": blocks}
@@ -846,6 +846,13 @@ def knee_day(d: int, block: int, n: int) -> dict:
         ]}
 
 
+def stacked_rest(d: int) -> dict:
+    """Second and third program number on one rest date: one rest, one walk, one tick."""
+    return {"subtitle": "Тот же день отдыха. Закрывается сам.", "minutes": 0, "rules": rules(d, False),
+            "blocks": [blk("Отдых", [it("rest_day", "весь день",
+                                        "это тот же день отдыха, что и предыдущий номер: закроется сам вместе с ним")])]}
+
+
 def light_day(d: int, block: int, n: int, walk: bool) -> dict:
     mob = MOBILITY[n % len(MOBILITY)]
     mob_items = [it(m, "2 × 10" if m in REPS_MOBILITY else "2 подхода", MOBILITY_NOTES.get(m)) for m in mob]
@@ -972,6 +979,8 @@ def build_payload(d: int, dtype: str, block: int, i: int, n: int, deload: bool =
         case "light":
             return light_day(d, block, n, walk=True)
         case "light2":
+            if d in TAIL and d - 1 in TAIL and TAIL[d - 1][3] == TAIL[d][3]:
+                return stacked_rest(d)
             return light_day(d, block, n + 2, walk=False)
         case "test":
             return final_test(d) if d == 100 else rep_test(d)

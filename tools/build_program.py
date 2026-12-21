@@ -501,7 +501,7 @@ MINI_FINISHER = {  # 5 minutes after volume bench day
     4: "6 × 20 секунд быстро / 40 секунд легко",
 }
 MOBILITY = [("hip_90_90", "cat_camel", "thoracic_rotation"), ("couch_stretch", "lat_stretch", "cat_camel"),
-            ("hip_flexor_stretch", "pec_stretch_doorway", "thoracic_extension_roll"),
+            ("hip_flexor_stretch", "cat_camel", "thoracic_rotation"),  # 21.12: дверной проём бьёт по ключице
             ("thoracic_rotation", "hip_90_90", "lat_stretch")]
 MOBILITY_NOTES = {"hip_90_90": "тянет в ягодице и бедре, не в колене — доверни таз, а не голень",
                   "couch_stretch": "колено на мягком, таз подкручен вперёд"}
@@ -525,7 +525,8 @@ def core_item(n: int, block: int, exclude: set[str] = frozenset()) -> dict:
 def grip_block(block: int, deload: bool, pull_day: bool) -> dict:
     farmer = {1: 20, 2: 22.5, 3: 25, 4: 27.5}[block] - (2.5 if deload else 0)
     wrist = {1: 5, 2: 7.5, 3: 10, 4: 12.5}[block]
-    first = it("dead_hang", "3 × максимум секунд", "записать лучший") if pull_day \
+    first = it("dead_hang", "3 × максимум секунд",
+               "записать лучший · колет в плече или у ключицы — слезь, подход не засчитывай") if pull_day \
         else it("farmer_hold_heavy", f"3 × 30 секунд · {kg(farmer)} кг в руке")
     return blk("Хват · 5 минут", [first, it("reverse_wrist_curl", f"3 × 15 · {kg(wrist)} кг в руке")],
                "последнее в тренировке · удержание на месте, не ходьба: спина нейтральная, плечи назад")
@@ -613,9 +614,9 @@ def bench_volume(d: int, block: int, i: int, n: int) -> dict:
 # разведений, жима над головой и растяжки груди в дверном проёме: именно они
 # нагружают акромиально-ключичный сустав.
 PRESS_LIGHT = [  # (вес гантели, схема жима) — ступени без боли, не к максимуму
-    (20, "4 × 10"),
-    (22.5, "4 × 10"),
-    (20, "3 × 8"),      # подводка к финалу: свежо и коротко
+    (22.5, "4 × 10"),   # 20 кг при максимуме 100 на штанге — это разминка, форму не держит
+    (25, "4 × 10"),
+    (22.5, "3 × 8"),    # подводка к финалу: свежо и коротко
 ]
 PAIN_RULE = ("боль выше 2 из 10 или острая точечная у конца ключицы — подход не делай, "
              "в заметку: что и на каком подходе. Галочка = сколько сделал без боли")
@@ -629,8 +630,13 @@ def press_light(d: int, block: int, i: int) -> dict:
         blk("Жим без боли", [
             it("db_floor_press", f"{scheme} · {kg(weight)} кг в руке",
                "нейтральный хват, локти 45° к корпусу, вниз до касания пола · " + PAIN_RULE)],
-            "отдых 90 секунд · RPE ≤ 6: должно быть легко, цель сегодня — кровоток и техника, а не вес"),
-        arm_block("press_light", block, i),
+            "отдых 90 секунд · сначала разминочный подход: 10 кг в руке × 8 · "
+            "рабочие RPE 6–7: два-три повтора в запасе, без отказа"),
+        # 28.12: за два дня до максимума трицепс не добивают и вес не растёт
+        blk(ARM_LABEL["press_light"], [
+            it("tricep_pushdown", f"2 × 12 · {kg(ARM_START['tricep_pushdown'][block])} кг",
+               "лёгкий, без отказа: послезавтра максимум жима, трицепс должен быть свежим")],
+            "отдых 60 секунд") if taper else arm_block("press_light", block, i),
         blk("Плечо и задняя дельта", [
             it("face_pull", "3 × 15 · 20 кг", "лёгкий вес, локти высоко, без рывка"),
             it("rear_delt_fly", "3 × 12 · 20 кг", "лёгкий вес, лопатки сводить в конце"),

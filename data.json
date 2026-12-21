@@ -15727,6 +15727,10 @@
       "unit": "повт",
       "unlock_day": 1,
       "media_url": "https://www.youtube.com/results?search_query=%D0%9D%D0%B0%D1%80%D1%83%D0%B6%D0%BD%D0%B0%D1%8F%20%D1%80%D0%BE%D1%82%D0%B0%D1%86%D0%B8%D1%8F%20%D1%81%20%D1%80%D0%B5%D0%B7%D0%B8%D0%BD%D0%BE%D0%B9%20%D1%82%D0%B5%D1%85%D0%BD%D0%B8%D0%BA%D0%B0%20%D0%B2%D1%8B%D0%BF%D0%BE%D0%BB%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F",
+      "images": [
+        "media/ex/External_Rotation_with_Cable/0.jpg",
+        "media/ex/External_Rotation_with_Cable/1.jpg"
+      ],
       "steps": [
         "Закрепи резину на уровне локтя, встань боком. Локоть рабочей руки прижат к корпусу, предплечье перед животом.",
         "Не отрывая локоть от бока, поворачивай предплечье наружу — работает плечо, а не кисть.",
@@ -16179,6 +16183,10 @@
       "name_ru": "Жим гантелей с пола",
       "unit": "повт",
       "unlock_day": 1,
+      "images": [
+        "media/ex/Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg",
+        "media/ex/Dumbbell_Bench_Press_with_Neutral_Grip/1.jpg"
+      ],
       "steps": [
         "Ляг на пол, колени согнуты, стопы на полу. Гантели нейтральным хватом: ладони смотрят друг на друга.",
         "Локти под углом около 45° к корпусу, не в стороны. Опускай, пока локти не коснутся пола, пол сам ограничивает амплитуду.",
@@ -17339,6 +17347,10 @@
       "name_ru": "Задняя дельта в тренажёре",
       "unit": "повт",
       "unlock_day": 1,
+      "images": [
+        "media/ex/Seated_Bent-Over_Rear_Delt_Raise/0.jpg",
+        "media/ex/Seated_Bent-Over_Rear_Delt_Raise/1.jpg"
+      ],
       "steps": [
         "Тренажёр «бабочка» задом наперёд: сядь лицом к спинке, грудь прижата, ручки на уровне плеч.",
         "Возьми ручки, руки почти прямые, локти слегка согнуты.",
@@ -17799,6 +17811,10 @@
       "name_ru": "Разгибания на блоке",
       "unit": "повт",
       "unlock_day": 1,
+      "images": [
+        "media/ex/Triceps_Pushdown_-_Rope_Attachment/0.jpg",
+        "media/ex/Triceps_Pushdown_-_Rope_Attachment/1.jpg"
+      ],
       "steps": [
         "Верхний блок, прямая рукоять. Возьми её обратным хватом снизу.",
         "Локти прижаты к корпусу, плечи опущены, корпус неподвижен.",

@@ -394,7 +394,8 @@ DELT = {1: 5, 2: 5, 3: 7.5, 4: 7.5}
 # отдыхает минимум трое суток.
 ARM_DAY = {"pull": ("incline_curl", "hammer_curl", "reverse_curl"),
            "bench_volume": ("tricep_pushdown", "rope_pushdown", "push_up_close"),
-           "press_light": ("tricep_pushdown", "rope_pushdown"),
+           # 21.12: одно разгибание на блоке — канат с рукоятью это почти одно упражнение
+           "press_light": ("tricep_pushdown",),
            # день колена остался только в прожитой истории
            "knee": ("db_curl", "rope_pushdown")}
 ARM_LABEL = {"pull": "Руки · бицепс", "bench_volume": "Руки · трицепс", "press_light": "Руки · трицепс",
@@ -639,7 +640,8 @@ def press_light(d: int, block: int, i: int) -> dict:
             "отдых 60 секунд") if taper else arm_block("press_light", block, i),
         blk("Плечо и задняя дельта", [
             it("face_pull", "3 × 15 · 20 кг", "лёгкий вес, локти высоко, без рывка"),
-            it("rear_delt_fly", "3 × 12 · 20 кг", "лёгкий вес, лопатки сводить в конце"),
+            # в его заметках 5 кг в руке 3 × 15 (дни 4–53): 7.5 кг — шаг вперёд, не прыжок
+            it("db_rear_delt_fly", "3 × 12 · 7.5 кг в руке", "сидя на краю скамьи, грудь к коленям, лопатки сводить в конце"),
             it("band_external_rotation", f"2 × 15 · резина {ER_BAND[block]}")],
             "отдых 45 секунд · блок обязательный: это то, что держит лопатку"),
     ]

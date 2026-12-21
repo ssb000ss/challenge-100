@@ -50,9 +50,5 @@
   "_source_wger": "https://wger.de (CC-BY-SA 4.0): Bird Dog — Settebello; Knee Raises, Kettlebell deadlifts — wger contributors",
   "bird_dog": "wger_bird_dog",
   "hanging_knee_raise": "wger_knee_raise",
-  "kb_deadlift": "wger_kb_deadlift",
-  "db_floor_press": "Dumbbell_Bench_Press_with_Neutral_Grip",
-  "tricep_pushdown": "Triceps_Pushdown_-_Rope_Attachment",
-  "rear_delt_fly": "Seated_Bent-Over_Rear_Delt_Raise",
-  "band_external_rotation": "External_Rotation_with_Cable"
+  "kb_deadlift": "wger_kb_deadlift"
 }

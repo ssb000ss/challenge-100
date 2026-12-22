@@ -1153,8 +1153,8 @@ TAIL_PLAN = [
     ("bench_heavy", 4, 0), ("pull", 3, 1), ("legs", 3, 1), ("rest", 3),          # 09–12.12
     ("bench_volume", 4, 2), ("pull", 3, 2), ("legs_b", 3, 1), ("rest", 3),       # 13–16.12
     ("bench_heavy", 4, 1), ("pull", 4, 0), ("legs", 4, 0), ("rest", 3),          # 17–20.12
-    ("press_light", 4, 0), ("pull", 4, 0), ("legs_b", 3, 2), ("rest", 3),        # 21–24.12
-    ("press_light", 4, 1), ("pull", 4, 1), ("rest", 3),                          # 25–27.12
+    ("press_light", 4, 0), ("pull", 4, 0), ("legs_b", 3, 2), ("press_light", 4, 1),  # 21–24.12
+    ("rest", 3), ("pull", 4, 1), ("rest", 3),                                    # 25–27.12 (22.12: 24 и 25 поменяны)
     ("press_light", 4, 2), ("rest", 3),                                          # 28–29.12
     ("test", 4, 0),                                                              # 30.12
 ]

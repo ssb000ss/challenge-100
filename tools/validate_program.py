@@ -296,7 +296,10 @@ def check_recovery(days: dict, errors: list[str]) -> None:
         if n < 100 and presses(n) and presses(n + 1):
             errors.append(f"days {n}-{n + 1}: bench two days running")
         run = run + 1 if day["day_type"] in HARD_TYPES else 0
-        if run > 3 and n >= 29:   # дни до 29 — история, её не перестраивают
+        # 22.12: по его просьбе 24 и 25.12 поменяны, и щадящий верх (до 30 минут, мышцы
+        # по датам разведены) встаёт четвёртым днём подряд — только такое исключение
+        short_fourth = run == 4 and day["day_type"] == "press_light" and day["payload"]["minutes"] <= 30
+        if run > 3 and n >= 29 and not short_fourth:   # дни до 29 — история, её не перестраивают
             errors.append(f"day {n}: {run} hard days in a row")
         if n >= 29 and (w := work_sets(day)) > MAX_WORK_SETS:
             errors.append(f"day {n} ({day['day_type']}): {w} work sets, over {MAX_WORK_SETS}")
